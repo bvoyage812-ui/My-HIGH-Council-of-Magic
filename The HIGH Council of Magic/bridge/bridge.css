@@ -188,3 +188,12 @@ dialog .status { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .box, .photos { transition: none; } }
 
 #sign-in { margin-top: 12px; }
+
+/* Who else is on the bridge */
+.live { width: fit-content; max-width: calc(100% - 28px); margin: 10px auto 0; padding: 8px 14px; background: #2f2447; color: #fff; font: 500 1.05rem/1.35 var(--display); text-align: center; }
+.live[hidden], .live div[hidden] { display: none; }
+.title .live p { margin: 0; padding: 0; background: none; box-shadow: none; font: inherit; }
+.live div { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.live button { min-height: 44px; padding: 0 14px; border: 0; background: #fff; color: #241a2e; font: inherit; cursor: pointer; }
+.live button:hover, .live button[aria-pressed=true] { background: var(--lantern); }
+.pad button:disabled { opacity: .35; cursor: default; background: #fff; }

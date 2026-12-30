@@ -70,3 +70,60 @@ export const sendHug = (from) => runTransaction(store, async (transaction) => {
     updatedAt: serverTimestamp(),
   });
 });
+
+// Everyone on the bridge right now, one short-lived entry per open page
+export function walkChannel(onDenied) {
+  const where = collection(store, "bridgeWalk");
+  const mine = doc(where);
+  const heard = new Map(); // id: { at, since }
+  // A reload can leave this tab's previous entry behind for a moment
+  let old = null;
+  try { old = sessionStorage.getItem("bridge-walk"); sessionStorage.setItem("bridge-walk", mine.id); } catch { /* storage is off */ }
+  if (old) deleteDoc(doc(store, "bridgeWalk", old)).catch(() => {});
+  let others = [], last = null, next = () => {}, busy = false, waiting = false, over = false;
+
+  // One write at a time, always ending with the newest state
+  async function write() {
+    if (busy) { waiting = true; return; }
+    if (over || !last || document.hidden) return;
+    busy = true;
+    try { await setDoc(mine, { ...last, at: Date.now() }); } catch { /* the listener reports trouble */ }
+    busy = false;
+    if (waiting) { waiting = false; write(); }
+  }
+  const forget = () => deleteDoc(mine).catch(() => {});
+  const show = () => next(others.filter((o) => performance.now() - heard.get(o.id).since < 60000));
+
+  return {
+    every: 500,
+    send(state) { last = state; write(); },
+    listen(callback) {
+      next = callback;
+      const stopListening = onSnapshot(where, (snap) => {
+        others = [];
+        for (const d of snap.docs) {
+          if (d.id === mine.id || d.id === old) continue;
+          const data = d.data(), age = Date.now() - Number(data.at);
+          const known = heard.get(d.id);
+          if (!known) heard.set(d.id, { at: data.at, since: age < 60000 ? performance.now() : -Infinity });
+          else if (known.at !== data.at) heard.set(d.id, { at: data.at, since: performance.now() });
+          if (!known && age > 600000) deleteDoc(d.ref).catch(() => {}); // left behind by a closed page
+          others.push({ ...data, id: d.id });
+        }
+        show();
+      }, () => { if (!over) onDenied(); });
+      const beat = setInterval(() => { write(); show(); }, 25000);
+      const hidden = () => { if (document.hidden) forget(); else write(); };
+      document.addEventListener("visibilitychange", hidden);
+      addEventListener("pagehide", forget);
+      return () => {
+        over = true;
+        clearInterval(beat);
+        stopListening();
+        document.removeEventListener("visibilitychange", hidden);
+        removeEventListener("pagehide", forget);
+        forget();
+      };
+    },
+  };
+}

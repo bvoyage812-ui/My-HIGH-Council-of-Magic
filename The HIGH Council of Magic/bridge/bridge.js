@@ -1,3 +1,5 @@
+import { walkTogether } from "./live.js";
+
 const $ = (id) => document.getElementById(id);
 const name = { nin: "Nin", emma: "Emma" };
 const make = (tag, props = {}, ...kids) => {
@@ -58,16 +60,24 @@ audio.addEventListener("play", () => { $("playing").hidden = false; $("song-name
 audio.addEventListener("pause", () => { $("playing").hidden = !audio.ended; $("music").textContent = "Play our songs"; $("music").setAttribute("aria-pressed", "false"); });
 
 /* Who is writing: remembered in this browser only */
-let me = "nin";
-try { if (localStorage.getItem("bridge-me") === "emma") me = "emma"; } catch { /* storage is off */ }
-function setMe(who) {
+let me = "nin", chosen = false, live = null;
+try {
+  const kept = localStorage.getItem("bridge-who");
+  if (kept === "nin" || kept === "emma") { me = kept; chosen = true; }
+  else if (localStorage.getItem("bridge-me") === "emma") me = "emma";
+} catch { /* storage is off */ }
+const whoAmI = () => (chosen ? me : null);
+function setMe(who, picked) {
   me = who;
-  try { localStorage.setItem("bridge-me", who); } catch { /* storage is off */ }
+  if (picked) {
+    chosen = true;
+    try { localStorage.setItem("bridge-who", who); } catch { /* storage is off */ }
+  }
   document.querySelectorAll("[data-who]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.who === who)));
   $("note-label").textContent = `Write to ${name[who === "nin" ? "emma" : "nin"]}`;
 }
-setMe(me);
-document.querySelectorAll("[data-who]").forEach((b) => b.addEventListener("click", () => setMe(b.dataset.who)));
+setMe(me, false);
+document.querySelectorAll("[data-who]").forEach((b) => b.addEventListener("click", () => { setMe(b.dataset.who, true); live?.picked(); }));
 
 /* Photo boxes */
 let db = null, canEdit = false, photos = [], hanging = 0, open = null;
@@ -266,6 +276,8 @@ const signIn = $("sign-in");
 let stops = [];
 
 function close(message) {
+  live?.stop();
+  live = null;
   stops.forEach((stop) => stop());
   stops = [];
   db = null;
@@ -307,6 +319,14 @@ function openMemories(cloud) {
     }
     before = { ...sent };
   }, () => { $("hug").disabled = true; }));
+
+  live = walkTogether(cloud.walkChannel(() => {
+    live?.stop();
+    live = null;
+    $("live-words").textContent = "Walking together needs the newest Firebase rules.";
+    $("live").querySelector("div").hidden = true;
+    $("live").hidden = false;
+  }), whoAmI);
 }
 
 try {

@@ -28,9 +28,11 @@
   const emma = { x: null, go: 0, goal: null, left: true, moving: false };
   const otto = { x: 0, left: true, moving: false };
   const cat = { x: 0, left: false, moving: false };
+  // While the other one is here too, each of us walks our own character
+  let mine = null, far = null, meets = 0;
   const homes = () => [Math.min(left - 11, Math.max(13, left - 15)), Math.max(right + 1, Math.min(W - 23, right + 5))];
   const speed = () => Math.max(34, W / 6); // little pixels a second
-  let touching = false, pops = [];
+  let touching = false, near = false, pops = [];
   let hearts = [], tick = 0, last = 0, seen = true;
 
   const clamp = (n) => Math.max(0, Math.min(1, n));
@@ -214,7 +216,27 @@
     });
   }
 
+  // Screens differ in size, so places are shared as 0-1 on the left bank, 1-2 on the bridge, 2-3 on the right bank
+  const shore = () => Math.max(1, W - 10 - right);
+  const toPlace = (x) => (x < left ? x / left : x <= right ? 1 + (x - left) / (right - left) : 2 + (x - right) / shore());
+  const toX = (p) => (p < 1 ? p * left : p <= 2 ? left + (p - 1) * (right - left) : right + (p - 2) * shore());
+
+  // The other one's character glides to where they last said they are
+  function stepFar(who, dt) {
+    const ahead = Math.min(1.2, (performance.now() - far.heard) / 1000) * far.way * far.pace;
+    let spot = toX(Math.max(0, Math.min(3, far.place + ahead)));
+    // Side by side, not on top of each other, when their screen is a different size
+    const side = far.place < toPlace(mine.x) ? -1 : 1;
+    if (near && !far.way && Math.abs(spot - mine.x) < 10) spot = mine.x + side * 10;
+    const gap = spot - who.x;
+    const reach = speed() * 1.5 * dt / 1000;
+    who.moving = Math.abs(gap) > 0.6;
+    who.x += Math.sign(gap) * Math.min(reach, Math.abs(gap));
+    who.left = who.moving && Math.abs(gap) > 4 ? gap < 0 : far.left;
+  }
+
   function step(who, dt) {
+    if (mine && far && who !== mine) return stepFar(who, dt);
     const before = who.x, reach = speed() * dt / 1000;
     if (who.go) { who.x += who.go * reach; who.goal = null; } else if (who.goal !== null) {
       const gap = who.goal - who.x;
@@ -248,8 +270,10 @@
     follow(otto, emma, dt);
     follow(cat, nin, dt);
     const apart = Math.abs(nin.x - emma.x);
-    if (!touching && apart <= 10.5) { touching = true; pop(); }
-    if (touching && apart > 14) touching = false;
+    near = apart <= (near ? 14 : 10.5);
+    const together = near || Boolean(mine && far?.near);
+    if (together && !touching) pop();
+    touching = together;
   }
 
   function frame(now) {
@@ -257,7 +281,7 @@
     if (!seen || nin.x === null || now - last < 55) return;
     const dt = Math.min(120, now - last);
     last = now;
-    const idle = !nin.go && !emma.go && nin.goal === null && emma.goal === null && !otto.moving && !cat.moving;
+    const idle = !nin.go && !emma.go && nin.goal === null && emma.goal === null && !otto.moving && !cat.moving && !(mine && far && (far.way || nin.moving || emma.moving));
     if (calm.matches && idle && !pops.length && !hearts.length) return;
     tick++;
     move(dt);
@@ -269,19 +293,20 @@
   // The button walks both of them to the top of the bridge, or home again
   let together = false;
   const label = () => { meet.textContent = together ? "Walk back home" : "Meet in the middle"; };
-  meet.addEventListener("click", () => {
-    together = !together;
+  const gather = (on) => {
+    together = on;
     const mid = Math.round((left + right) / 2);
-    nin.goal = together ? mid - 10 : homes()[0];
-    emma.goal = together ? mid : homes()[1];
+    if (mine !== emma) nin.goal = together ? mid - 10 : homes()[0];
+    if (mine !== nin) emma.goal = together ? mid : homes()[1];
     label();
-  });
+  };
+  meet.addEventListener("click", () => { meets++; gather(!together); });
 
   // Holding a key or an on-screen arrow walks one of them
   const held = new Map();
   const steer = () => {
     nin.go = emma.go = 0;
-    held.forEach(([who, dir]) => { who.go = dir; });
+    held.forEach(([who, dir]) => { (mine ?? who).go = dir; });
     if (held.size) { together = false; label(); }
   };
   const hold = (id, who, dir) => { held.set(id, [who, dir]); steer(); };
@@ -310,6 +335,28 @@
 
   window.bridgeScene = {
     hug(from) { hearts.push({ from, t: calm.matches ? 0.5 : 0 }); },
+    // "nin" or "emma" while the other one is here, null when alone
+    walkAs(name) {
+      const next = name === "nin" ? nin : name === "emma" ? emma : null;
+      if (next === mine) return;
+      mine = next; far = null;
+      nin.goal = emma.goal = null;
+      held.clear(); steer();
+      document.querySelectorAll("[data-walk]").forEach((b) => { b.disabled = Boolean(name) && !b.dataset.walk.startsWith(name); });
+    },
+    // Where a character is right now, to tell the other screen
+    tell(name) {
+      const who = name === "emma" ? emma : nin;
+      if (who.x === null) return null;
+      const way = who.go || (who.goal === null ? 0 : Math.sign(who.goal - who.x));
+      const pace = Math.abs(toPlace(who.x + speed() * 0.2 * (way || 1)) - toPlace(who.x)) * 5;
+      return { place: +toPlace(who.x).toFixed(3), way, pace: +pace.toFixed(3), left: who.left, near, meets, together };
+    },
+    hear(said) {
+      const num = (n, low, high) => (Number.isFinite(n) ? Math.max(low, Math.min(high, n)) : low);
+      far = { place: num(said.place, 0, 3), way: Math.sign(num(said.way, -1, 1)), pace: num(said.pace, 0, 2), left: Boolean(said.left), near: Boolean(said.near), heard: performance.now() };
+    },
+    gather: (on) => { if (Boolean(on) !== together) gather(Boolean(on)); },
   };
 
   const resized = new ResizeObserver(build);
