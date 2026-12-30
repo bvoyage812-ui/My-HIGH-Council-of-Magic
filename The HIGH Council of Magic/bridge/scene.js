@@ -6,9 +6,9 @@
   const meet = document.getElementById("meet");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const INK = { K: "#1b1520", H: "#4a2415", S: "#e3a878", W: "#dbe8f5", B: "#24406e", J: "#3a3148", P: "#8a55dc", Z: "#5f36a8", U: "#3f86ee", V: "#285bb0", L: "#ff8fc0", Y: "#ffce6b", G: "#59606e", N: "#2c2f3c", T: "#c98a4b", R: "#ff5a72", Q: "#ff9aa9", C: "#f0923c", D: "#c4601f", M: "#fff3e2" };
+  const INK = { K: "#1b1520", H: "#4a2415", S: "#e3a878", W: "#dbe8f5", B: "#24406e", J: "#3a3148", P: "#8a55dc", Z: "#5f36a8", U: "#3f86ee", V: "#285bb0", L: "#ff8fc0", Y: "#ffce6b", G: "#59606e", N: "#2c2f3c", T: "#c98a4b", R: "#ff5a72", Q: "#ff9aa9", C: "#f0923c", D: "#c4601f", M: "#fff3e2", A: "#f6f8fc", E: "#bcc6da" };
   const NIN = ["....UU....", "...UUUU...", "..UUUUUU..", "..VVYYVV..", "UUUUUUUUUU", ".LLLSSSLL.", ".LKKSKKLL.", ".LLSSSSLL.", ".LLSRRSLL.", ".LLUSSULL.", "ULLKKKKLLU", "UVKKKKKKVU", "UVSKKKKSVU", "UVKKKKKKVU", "UVJJJJJJVU"];
-  const EMMA = ["....PP....", "...PYPP...", "..PPPPYP..", "..PYPPPP..", ".PPPPYPPP.", "PPPPPPPPPP", "..KKSSKK..", "..SKSSKS..", "..SSSSSS..", "..KSKKSK..", ".PGKKKKGP.", "PZGGGGGGZP", "PZGGGGGGZP", "PZSGGGGSZP", "PZGGGGGGZP", "PZNNNNNNZP"];
+  const EMMA = ["....PP....", "...PYPP...", "..PPPPYP..", "..PYPPPP..", ".PPPPYPPP.", "PPPPPPPPPP", ".AAASSAAA.", ".ASKSSKSA.", ".ASSSSSSA.", ".AAEKKEAA.", "PAAAAAAAAP", "PZAEAAEAZP", "PZGAAEAGZP", "PZSAEAASZP", "PZGGAAGGZP", "PZNNNNNNZP"];
   const OTTO = ["K......K.K", "K......KKK", ".K....KKTK", ".KKKKKKKT.", ".KKKKKKT..", ".TKKKKTT.."];
   const CAT = ["C......C.C", "C......CCC", ".C....CCKC", ".CDCDCDCCM", ".CCCCCCCC.", "..CCCCCMM."];
   const HEART = [".RR.RR.", "RQRRRRR", "RRRRRRR", ".RRRRR.", "..RRR..", "...R..."];
