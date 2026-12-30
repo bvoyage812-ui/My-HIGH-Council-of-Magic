@@ -219,6 +219,21 @@ h1 {
     }
 }
 
+/* On phones the two worlds step apart so the bridge never covers their words */
+@media (max-width: 700px) {
+    .side {
+        padding: 13vh 16px;
+    }
+
+    .left {
+        justify-content: flex-start;
+    }
+
+    .right {
+        justify-content: flex-end;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .side,
     .side > *,

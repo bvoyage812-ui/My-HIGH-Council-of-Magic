@@ -19,6 +19,101 @@
             width: 100%;
             max-width: 650px;
         }
+        body.profile-page {
+            isolation: isolate;
+        }
+        /* The block world, faded so the falling flowers and the page stay clear */
+        .world-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.5;
+            image-rendering: pixelated;
+            pointer-events: none;
+        }
+        .sticker-area .sticker {
+            width: 30px;
+        }
+        .heart-piece {
+            position: fixed;
+            z-index: 10001;
+            pointer-events: none;
+        }
+        .step-btn {
+            background-color: #1d6fb8;
+            margin-right: 5px;
+        }
+        .step-btn:hover {
+            background-color: #155489;
+        }
+        .clear-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+        .pen-spot {
+            display: grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 0 1px #a5d6a7;
+        }
+        #pen-preview {
+            border-radius: 50%;
+        }
+        .color-tools {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: #4b5563;
+            font-size: 0.85rem;
+        }
+        .color-tools label {
+            display: grid;
+            gap: 6px;
+            text-align: left;
+        }
+        .color-tools input {
+            width: 120px;
+            accent-color: #2e7d32;
+            cursor: pointer;
+        }
+        #color-wheel {
+            --light: 0.49;
+            position: relative;
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px #fff, 0 0 0 4px #a5d6a7;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        #color-wheel::before {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background:
+                radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)),
+                conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+            filter: brightness(max(0.25, var(--light)));
+            content: "";
+        }
+        #color-wheel:focus-visible {
+            outline: 3px solid #1b5e20;
+            outline-offset: 5px;
+        }
+        #color-dot {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px #333;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
         #draw-canvas {
             touch-action: auto;
         }
@@ -57,6 +152,7 @@
   </aside>
 
   <div class="magic-pulse-overlay" aria-hidden="true"></div>
+  <canvas class="world-background" id="world" aria-hidden="true"></canvas>
   <div class="flower-background" aria-hidden="true">
     <span class="flower flower1">🌸</span>
     <span class="flower flower2">🌼</span>
@@ -109,7 +205,7 @@
                 <div class="profile-nav">
                     <a href="../index.html" class="nav-link">Back Home</a>
                     <span>MY CORNER</span>
-                    <a href="gamer-den.html" class="nav-link">Bridge</a>
+                    <a href="../bridge/bridge.html" class="nav-link">Bridge</a>
                 </div>
 
                 <!-- Profile Main Content -->
@@ -220,14 +316,23 @@
                     </div><!-- Controls Toolbar (Undo, Clear, and Brush Size Slider) -->
                         <div style="margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap;">
                             <div>
-                                <button class="clear-btn" id="undo-canvas" style="background-color: #a2d2ff; margin-right: 5px;">Undo</button>
-                                <button class="clear-btn" id="clear-canvas">Clear Note</button>
+                                <button type="button" class="clear-btn step-btn" id="undo-canvas">Undo</button>
+                                <button type="button" class="clear-btn step-btn" id="redo-canvas">Redo</button>
+                                <button type="button" class="clear-btn" id="clear-canvas">Clear Note</button>
                             </div>
                             <!-- Brush Size Controller -->
                             <div style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #666;">
                                 <label for="brush-size">Pen Size:</label>
                                 <input type="range" id="brush-size" min="1" max="20" value="3" style="accent-color: #637391; cursor: pointer;">
                                 <span id="brush-size-val" style="width: 20px; text-align: left;">3px</span>
+                                <span class="pen-spot"><span id="pen-preview"></span></span>
+                            </div>
+                            <!-- Color wheel: around for the color, middle for paler, slider for darker -->
+                            <div class="color-tools">
+                                <div id="color-wheel" role="slider" tabindex="0" aria-label="Pen color" aria-valuemin="0" aria-valuemax="359"><span id="color-dot"></span></div>
+                                <label>Dark to bright
+                                    <input type="range" id="color-shade" min="0" max="100" value="49">
+                                </label>
                             </div>
                 </div>
 
@@ -272,6 +377,7 @@
     <script src="player.js"></script>
 
     <script src="nin.js"></script>
+    <script src="../world.js"></script>
     <script>window.HUG_ROLE = "nin";</script>
     <script type="module" src="../hug-system.js"></script>
 </body>

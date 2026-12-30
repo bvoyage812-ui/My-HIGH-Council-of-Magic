@@ -1,0 +1,80 @@
+/* Nin's side of the home page: a small block world. Only .left is touched. */
+.left {
+    background: #8fd3e8;
+}
+
+.left::before {
+    display: none;
+}
+
+/* As wide as the whole window, so opening this side uncovers more of the world */
+.side.left > .world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    image-rendering: pixelated;
+    animation: none !important;
+}
+
+.sign,
+.sign * {
+    font-family: "Pixelify Sans", "Courier New", monospace;
+}
+
+.sign {
+    width: min(100%, 21rem);
+    padding: 18px 20px 24px;
+    border: 4px solid #3d2814;
+    background: repeating-linear-gradient(#a87a48 0 28px, #7f5830 28px 32px);
+    box-shadow: inset 4px 4px 0 #c4965f, inset -4px -4px 0 #7f5830;
+    text-align: center;
+}
+
+.sign h1 {
+    margin-bottom: 6px;
+    font-size: clamp(1.7rem, 4vw, 2.6rem);
+    line-height: 1;
+    text-shadow: 3px 3px 0 #3d2814;
+}
+
+.sign p {
+    padding: 6px 8px;
+    background: #3d2814;
+    font-size: 1.05rem;
+    line-height: 1.3;
+}
+
+.sign .btn {
+    margin-top: 16px;
+    border-radius: 0;
+    background: #2f7a2e;
+    box-shadow: inset 0 4px 0 #56a84c, inset 0 -4px 0 #1d5120, 0 0 0 4px #1b1520;
+    color: white;
+    font-size: 1.1rem;
+}
+
+.sign .btn:hover {
+    background: #3a8f37;
+    box-shadow: inset 0 4px 0 #6cc060, inset 0 -4px 0 #1d5120, 0 0 0 4px white;
+    transform: none;
+}
+
+.sign .btn:focus-visible {
+    outline: 4px solid #ffe066;
+    outline-offset: 6px;
+}
+
+@media (max-width: 700px) {
+    .side.left {
+        padding: 9vh 10px;
+    }
+
+    .sign {
+        padding: 12px 8px 18px;
+    }
+
+    .sign p {
+        font-size: 0.95rem;
+    }
+}

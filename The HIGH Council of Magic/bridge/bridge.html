@@ -1,15 +1,155 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A shared space for our memories.">
-    <title>Our Bridge</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our bridge</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="bridge.css">
 </head>
 <body>
-    <main>
-        <h1>This space is waiting to be filled with memories.</h1>
-    </main>
+
+<header class="scene" id="scene">
+  <canvas id="art" role="img" aria-label="A pixel-art wooden bridge over a river, from a sunny garden to a starry night. Nin and an orange cat stand on one side, Emma and Otto the dog on the other."></canvas>
+  <nav>
+    <a href="../nin-page/my-profile.html">Nin's side</a>
+    <a href="../index.html">Home</a>
+    <a href="../emma-page/my-profile.html">Emma's side</a>
+  </nav>
+  <div class="title">
+    <h1>Our bridge</h1>
+    <p id="together">Together since 9 June 2026</p>
+  </div>
+  <div class="pad pad-nin" role="group" aria-label="Walk Nin">
+    <p>Nin<span>, keys A and D</span></p>
+    <button type="button" data-walk="nin left" aria-label="Walk Nin left"></button>
+    <button type="button" data-walk="nin right" aria-label="Walk Nin right"></button>
+  </div>
+  <div class="pad pad-emma" role="group" aria-label="Walk Emma">
+    <p>Emma<span>, arrow keys</span></p>
+    <button type="button" data-walk="emma left" aria-label="Walk Emma left"></button>
+    <button type="button" data-walk="emma right" aria-label="Walk Emma right"></button>
+  </div>
+  <div class="playing" id="playing" hidden>
+    <div class="song">
+      <button type="button" id="song-back" aria-label="Previous song"></button>
+      <p id="song-name"></p>
+      <button type="button" id="song-next" aria-label="Next song"></button>
+    </div>
+    <div id="volume-row"><svg viewBox="0 0 10 9" width="20" height="18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4zM6 3h1v3H6zM8 1h1v7H8z"/></svg>
+    <input type="range" id="volume" min="0" max="100" step="1" value="25" aria-label="Volume" title="Volume"></div>
+  </div>
+  <div class="scene-actions">
+    <button type="button" class="big" id="meet">Meet in the middle</button>
+    <button type="button" class="big quiet" id="music" aria-pressed="false">Play our songs</button>
+  </div>
+</header>
+
+<main>
+  <section class="photos" id="photos" aria-labelledby="photos-title">
+    <h2 id="photos-title">Our photo boxes</h2>
+    <p class="lead">Pick an empty box to hang a photo in it. On a computer you can also drop pictures right here.</p>
+    <p class="status" id="photo-status" role="status">Opening our photo boxes...</p>
+    <button type="button" class="big" id="sign-in" hidden>Sign in with Google</button>
+    <ul class="line" id="boxes"></ul>
+    <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+  </section>
+
+  <section class="story" aria-labelledby="story-title">
+    <h2 id="story-title">How we got here</h2>
+    <article>
+      <img src="pictures/roblox.jpg" alt="Our two Roblox avatars close together, with purple stars behind" loading="lazy">
+      <div>
+        <h3>You meowed 6,000 times</h3>
+        <p>I was strolling around Please Donate when I stumbled upon your cool looking avatar. I donated so you would meow for Robux. The same day you got the 6,000+ you needed, and you meowed 6k times, rapid fire. I don't regret sleeping late.</p>
+      </div>
+    </article>
+    <article>
+      <img src="pictures/minecraft.jpg" alt="Our two Minecraft characters standing side by side in a sunny town" loading="lazy">
+      <div>
+        <h3>Late nights in Minecraft</h3>
+        <p>Just the two of us, telling personal stories and comforting each other. That was also the night you found out I listen to weird shiz.</p>
+      </div>
+    </article>
+    <article>
+      <img src="pictures/first-date.jpg" alt="A long tiled walkway beside a railing under a clear blue sky" loading="lazy">
+      <div>
+        <h3>The date where you walked and walked</h3>
+        <p>I stayed up so late and made popcorn, just so I could watch you show me around the city. It was also the day you bought really comfy shoes.</p>
+      </div>
+    </article>
+    <article>
+      <img src="pictures/it-takes-two.jpg" alt="Split screen from It Takes Two, with glowing pink branches hanging over two pairs of musicians" loading="lazy">
+      <div>
+        <h3>It Takes Two</h3>
+        <p>Game night with my favorite player two.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="notes" aria-labelledby="notes-title">
+    <div class="write">
+      <h2 id="notes-title">Notes across the bridge</h2>
+      <form id="note-form">
+        <div class="who" role="group" aria-label="Who is writing?">
+          <button type="button" data-who="nin" aria-pressed="true">I'm Nin</button>
+          <button type="button" data-who="emma" aria-pressed="false">I'm Emma</button>
+        </div>
+        <label for="note-text" id="note-label">Write to Emma</label>
+        <textarea id="note-text" rows="3" maxlength="600" required></textarea>
+        <div class="row">
+          <button class="big" id="note-send" disabled>Leave note</button>
+          <button type="button" class="big hug" id="hug" disabled>Send a hug</button>
+        </div>
+        <p class="status" id="note-status" role="status"></p>
+      </form>
+    </div>
+    <div class="side nin-side">
+      <h3>From Nin</h3>
+      <p class="hugs" id="hugs-nin"></p>
+      <ul id="notes-nin"></ul>
+    </div>
+    <div class="side emma-side">
+      <h3>From Emma</h3>
+      <p class="hugs" id="hugs-emma"></p>
+      <ul id="notes-emma"></ul>
+    </div>
+  </section>
+
+  <section class="plans" aria-labelledby="plans-title">
+    <div>
+      <h2 id="plans-title">What we'll do next</h2>
+      <p class="lead">Games to finish, food to cook, places to go. Light the lantern when you've done it together.</p>
+      <form id="plan-form">
+        <label for="plan-text">Add a plan</label>
+        <div class="row">
+          <input id="plan-text" maxlength="140" required autocomplete="off">
+          <button class="big" id="plan-send" disabled>Add plan</button>
+        </div>
+        <p class="status" id="plan-status" role="status"></p>
+      </form>
+    </div>
+    <ul id="plans"></ul>
+  </section>
+</main>
+
+<footer>Made together, one memory at a time.</footer>
+
+<dialog id="viewer" aria-label="Photo">
+  <img id="viewer-img" alt="">
+  <form method="dialog" id="viewer-form">
+    <label>What was happening? <input name="caption" maxlength="120" autocomplete="off"></label>
+    <label>When was it? <input name="date" type="date"></label>
+    <div class="row">
+      <button class="big" value="done">Done</button>
+      <button type="button" class="big quiet" id="take-down">Take down</button>
+    </div>
+    <p class="status" id="viewer-status" role="status"></p>
+  </form>
+</dialog>
+
+<audio id="audio" preload="none"></audio>
+<script src="scene.js"></script>
+<script type="module" src="bridge.js"></script>
 </body>
 </html>

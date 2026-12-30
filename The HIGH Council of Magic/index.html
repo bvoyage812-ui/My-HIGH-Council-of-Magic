@@ -4,22 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Digital Sanctuary</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/world.css">
 </head>
 <body>
     <div class="container">
         <!-- Your Side -->
         <div class="side left">
-            <h1>My World</h1>
-            <p>"Life is better when we're playing together."</p>
-            <a href="nin-page/my-profile.html" class="btn">My Profile</a>
+            <canvas class="world" id="world" aria-hidden="true"></canvas>
+            <div class="sign" id="sign">
+                <h1>My World</h1>
+                <p>"Life is better when we're playing together."</p>
+                <a href="nin-page/my-profile.html" class="btn">My Profile</a>
+            </div>
         </div>
 
         <!-- The Bridge -->
         <div class="bridge">
             <div class="timer" id="days-together" aria-live="polite">Loading...</div>
             <p class="subtext">Together</p>
-            <a href="home.html" class="btn enter-btn">ENTER</a>
+            <a href="bridge/bridge.html" class="btn enter-btn">ENTER</a>
         </div>
 
         <!-- His Side -->
@@ -43,6 +48,29 @@
 
         updateDaysTogether();
         setInterval(updateDaysTogether, 60 * 1000);
+
+        // The world you pick grows to fill the screen before its page opens.
+        const container = document.querySelector('.container');
+        const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+        document.querySelectorAll('.btn').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (calm.matches || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                event.preventDefault();
+                const chosen = link.closest('.side, .bridge');
+                const isBridge = chosen.classList.contains('bridge');
+                container.classList.add(isBridge ? 'is-bridge-transition' : 'is-transitioning');
+                chosen.classList.add('is-selected');
+                setTimeout(() => { location.href = link.href; }, 780);
+            });
+        });
+
+        // Coming back with the browser's Back button should show the home page again.
+        addEventListener('pageshow', () => {
+            container.classList.remove('is-bridge-transition', 'is-transitioning');
+            document.querySelectorAll('.is-selected').forEach((el) => el.classList.remove('is-selected'));
+        });
     </script>
+    <script src="world.js"></script>
 </body>
 </html>
